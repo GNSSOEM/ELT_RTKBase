@@ -745,15 +745,23 @@ configure_septentrio() {
        exitcode=$?
 
        RECVVER=$(echo ${FIRMWARE} | awk -F '.' '{print $1$2}')
-       if [[ ${RECVVER} -gt 414 ]]; then
+       if [[ "${RECVVER}" -gt 414 ]]; then
+          if [[ "${RECVVER}" -gt 415 ]]; then
+             RECVVER="415"
+          fi
           RECVCONFNAMEADD=${RECVVER}_${FORMAT^^}_OUT.txt
           RECVCONFADD=${rtkbase_path}/receiver_cfg/${RECVCONFNAMEADD}
           if [[ -f "${RECVCONFADD}" ]]; then
              #echo ${NMEACONF} ${RECVPORT} ${RECVCONFADD} NOMSG
              ${NMEACONF} ${RECVPORT} ${RECVCONFADD} NOMSG 2>&1
+             lastcode=$?
+             if [[ "${exitcode}" == "0" ]]; then
+                exitcode="${lastcode}"
+             fi
              RECVCONFNAMEADDTEXT=" and ${RECVCONFNAMEADD}"
           else
              echo Additional confiuration file for ${RECVNAME} \(${RECVCONFNAMEADD}\) NOT FOUND.
+             exitcode=1
           fi
        fi
 
@@ -764,12 +772,13 @@ configure_septentrio() {
           #now that the receiver is configured, we can set the right values inside settings.conf
           SetConf "com_port_settings" "${SPEED}:8:n:1"
           clear_TADJ
-          [[ ${FORMAT} == "sbf" ]] && change_mode_to_NTRIPv1
+          [[ "${FORMAT}" == "sbf" ]] && change_mode_to_NTRIPv1
           systemctl list-unit-files rtkbase_gnss_web_proxy.service &>/dev/null
           systemctl enable --now rtkbase_gnss_web_proxy.service
           echo Septentrio ${RECVNAME}\(${FIRMWARE}\) successfuly configured by ${RECVCONFNAME}${RECVCONFNAMEADDTEXT}
        else
           echo Confiuration FAILED for ${RECVNAME} on ${RECVPORT} by ${RECVCONFNAME}
+          exitcode=1
        fi
        RECEIVER_CONF=${rtkbase_path}/receiver.conf
        echo recv_port=${com_port}>${RECEIVER_CONF}
