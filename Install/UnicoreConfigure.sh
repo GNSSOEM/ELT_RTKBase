@@ -749,8 +749,16 @@ configure_septentrio() {
           if [[ "${RECVVER}" -gt 415 ]]; then
              RECVVER="415"
           fi
-          RECVCONFNAMEADD=${RECVVER}_${FORMAT^^}_OUT.txt
+          RECVCONFNAMEADD=${RECVTYPE}_${RECVVER}_${FORMAT^^}_OUT.txt
           RECVCONFADD=${rtkbase_path}/receiver_cfg/${RECVCONFNAMEADD}
+          if [[ ! -f "${RECVCONFADD}" ]]; then
+             RECVCONFNAMEADD=${RECVTYPE:0:1}_${RECVVER}_${FORMAT^^}_OUT.txt
+             RECVCONFADD=${rtkbase_path}/receiver_cfg/${RECVCONFNAMEADD}
+          fi
+          if [[ ! -f "${RECVCONFADD}" ]]; then
+             RECVCONFNAMEADD=${RECVVER}_${FORMAT^^}_OUT.txt
+             RECVCONFADD=${rtkbase_path}/receiver_cfg/${RECVCONFNAMEADD}
+          fi
           if [[ -f "${RECVCONFADD}" ]]; then
              #echo ${NMEACONF} ${RECVPORT} ${RECVCONFADD} NOMSG
              ${NMEACONF} ${RECVPORT} ${RECVCONFADD} NOMSG 2>&1
@@ -777,7 +785,7 @@ configure_septentrio() {
           systemctl enable --now rtkbase_gnss_web_proxy.service
           echo Septentrio ${RECVNAME}\(${FIRMWARE}\) successfuly configured by ${RECVCONFNAME}${RECVCONFNAMEADDTEXT}
        else
-          echo Confiuration FAILED for ${RECVNAME} on ${RECVPORT} by ${RECVCONFNAME}
+          echo Confiuration FAILED for ${RECVNAME} on ${RECVPORT} by ${RECVCONFNAME}${RECVCONFNAMEADDTEXT}
           exitcode=1
        fi
        RECEIVER_CONF=${rtkbase_path}/receiver.conf
