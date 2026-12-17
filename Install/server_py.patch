@@ -1,7 +1,7 @@
 diff --git a/web_app/server.py b/web_app/server.py
 old mode 100755
 new mode 100644
-index e36bbc4..548e76b
+index e36bbc4..e107649
 --- a/web_app/server.py
 +++ b/web_app/server.py
 @@ -33,6 +33,7 @@ monkey.patch_all()
@@ -512,7 +512,7 @@ index e36bbc4..548e76b
  
      socketio.emit("gnss_settings_saved", json.dumps(json_msg), namespace="/test")
  
-@@ -693,8 +963,8 @@ def configure_receiver(brand="", model=""):
+@@ -693,14 +963,17 @@ def configure_receiver(brand="", model=""):
          restart_main = False
  
      print("configuring {} gnss receiver model {}".format(brand, model))
@@ -522,8 +522,17 @@ index e36bbc4..548e76b
 +    #print("DEBUG - stdout: ", answer.stdout)
      #print("DEBUG - returncode: ", answer.returncode)
  
++    log = logging.getLogger("wifi_manager")
      if answer.returncode == 0: # and "Done" in answer.stdout:
-@@ -813,6 +1083,11 @@ def rebootRtkbase():
++        log.info("configure_receiver: OK")
+         result = {"result" : "success"}
+         rtkbaseconfig.reload_settings()
+     else:
++        log.warning("configure_receiver error %d: %s", answer.returncode, answer.stdout)
+         result = {"result" : "failed"}
+     if restart_main is True:
+         #print("DEBUG: Restarting main service after F9P configuration")
+@@ -813,6 +1086,11 @@ def rebootRtkbase():
      rtk.shutdown()
      #socketio.stop() hang. I disabled it
      #socketio.stop()
@@ -535,7 +544,7 @@ index e36bbc4..548e76b
      subprocess.check_output("reboot")
  
  @socketio.on("shutdown device", namespace="/test")
-@@ -823,6 +1098,15 @@ def shutdownRtkbase():
+@@ -823,6 +1101,15 @@ def shutdownRtkbase():
      #socketio.stop()
      subprocess.check_output(["shutdown", "now"])
  
@@ -551,7 +560,7 @@ index e36bbc4..548e76b
  @socketio.on("turn off wi-fi", namespace="/test")
  def turnOffWiFi():
      print("Turning off wi-fi")
-@@ -881,6 +1165,13 @@ def restartServices(restart_services_list=None):
+@@ -881,6 +1168,13 @@ def restartServices(restart_services_list=None):
                      rtk.stopBase()
                      service["unit"].restart()
                  else:
@@ -565,7 +574,7 @@ index e36bbc4..548e76b
                      service["unit"].restart()
  
      #refresh service status
-@@ -904,7 +1195,12 @@ def getServicesStatus(emit_pingback=True):
+@@ -904,7 +1198,12 @@ def getServicesStatus(emit_pingback=True):
              #print("unit qui déconne : ", service["name"])
              service["active"] = service["unit"].isActive()
              service["status"] = service["unit"].status()
@@ -579,7 +588,7 @@ index e36bbc4..548e76b
              if service.get("result") == "success" and service.get("status") == "running":
                  service["state_ok"] = True
              elif service.get("result") == "exit-code":
-@@ -913,7 +1209,10 @@ def getServicesStatus(emit_pingback=True):
+@@ -913,7 +1212,10 @@ def getServicesStatus(emit_pingback=True):
                  service["state_ok"] = None
  
          except Exception as e:
@@ -591,7 +600,7 @@ index e36bbc4..548e76b
              pass
  
      services_status = []
-@@ -968,8 +1267,9 @@ def update_settings(json_msg):
+@@ -968,8 +1270,9 @@ def update_settings(json_msg):
      source_section = json_msg.pop().get("source_form")
      #print("section: ", source_section)
      if source_section == "change_password":
@@ -603,7 +612,7 @@ index e36bbc4..548e76b
              update_password(rtkbaseconfig)
              socketio.emit("password updated", namespace="/test")
  
-@@ -984,11 +1284,17 @@ def update_settings(json_msg):
+@@ -984,11 +1287,17 @@ def update_settings(json_msg):
  
          #Restart service if needed
          if source_section == "main":
@@ -622,7 +631,7 @@ index e36bbc4..548e76b
          elif source_section == "local_ntrip_caster":
              restartServices(("local_ntrip_caster",))
          elif source_section == "rtcm_svr":
-@@ -1004,6 +1310,344 @@ def update_settings(json_msg):
+@@ -1004,6 +1313,344 @@ def update_settings(json_msg):
          elif source_section == "local_storage":
              restartServices(("file",))
  
@@ -967,7 +976,7 @@ index e36bbc4..548e76b
  def arg_parse():
      parser = argparse.ArgumentParser(
          description="RTKBase Web server",
-@@ -1042,6 +1686,15 @@ if __name__ == "__main__":
+@@ -1042,6 +1689,15 @@ if __name__ == "__main__":
          manager_thread = Thread(target=manager, daemon=True)
          manager_thread.start()
  
@@ -983,7 +992,7 @@ index e36bbc4..548e76b
          app.secret_key = rtkbaseconfig.get_secret_key()
          #socketio.run(app, host = "::", port = args.port or rtkbaseconfig.get("general", "web_port", fallback=80), debug=args.debug) # IPv6 "::" is mapped to IPv4
          gunicorn_options = {
-@@ -1051,6 +1704,12 @@ if __name__ == "__main__":
+@@ -1051,6 +1707,12 @@ if __name__ == "__main__":
          'worker_class': 'gevent',
          'graceful_timeout': 10,
          'loglevel': 'debug' if args.debug else 'warning',

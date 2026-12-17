@@ -22,6 +22,9 @@ setSmoothingInterval,all,300,30
 setCN0Mask,all,32
 setNTPServer,on
 setPTPServer,on
+script_pause 3000
+SSSSSSSSSS
+SSSSSSSSSS
 exeCopyConfigFile, Current, Boot
 #lstConfigFile,Current
 

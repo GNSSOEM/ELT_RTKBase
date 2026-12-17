@@ -1,4 +1,10 @@
+script_pause 1000
+SSSSSSSSSS
+SSSSSSSSSS
 setRTCMv3Output, USB1, +RTCM1041
 setHttpsSettings, -HTTPS
 login, admin, admin,  RxAdmin, S3pt3ntr10
+script_pause 1000
+SSSSSSSSSS
+SSSSSSSSSS
 exeCopyConfigFile, Current, Boot

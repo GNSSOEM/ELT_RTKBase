@@ -1768,7 +1768,7 @@ start_rtkbase_services(){
         NEED_RESTART_CHRONY=Y
         NEED_RESTART_GPSD=Y
         GPSD_CONFIG=/etc/default/gpsd
-        echo source \<\( grep '^nmea_port=' "${SETTINGS_NOW}" \)
+        #echo source \<\( grep '^nmea_port=' "${SETTINGS_NOW}" \)
         source <( grep '^nmea_port=' "${SETTINGS_NOW}" )
         ExitCodeCheck $?
         #echo sed -i \"s/^DEVICES=.*/DEVICES=\"tcp:\/\/localhost:${nmea_port} \/dev\/pps0\"/\" ${GPSD_CONFIG}
